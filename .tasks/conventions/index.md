@@ -19,6 +19,10 @@
 | --- | --- | --- | --- | --- |
 | C-1 | 任务区不出现外部仓库实名 | 写 `.tasks/` 文本时：指称外部仓库一律用通用措辞（接入方仓库 / 被参考仓库），不写实名 | common | [common.md](./common.md) |
 | C-2 | 路径书写与归档归一 | 写仓库引用时：用仓库根相对路径；任务进行中可留本机资源路径，归档时归一为 `<本机>/…`、`~/` 或 `%USERPROFILE%` | common | [common.md](./common.md) |
+| C-3 | 单一真源 | 写枚举与工具清单时：只留一处定义；产物清单由 `scripts/manifest.mjs` 生成，不手改 | common | [common.md](./common.md)、`scripts/manifest.mjs` |
+| C-4 | 测试分层 | 写测试时：核心逻辑单测、公共 API 输出契约、适配降级路径各自覆盖，统一放 `src/__tests__/` | common | [common.md](./common.md) |
+| C-5 | 构建触发面 | 改 `verify` 时：只改文档 / 测试 / 变更集则跳过打包，无基准或未跟踪文件时保守构建 | common | [common.md](./common.md)、`scripts/verify.mjs` |
+| C-6 | 覆盖率分层 | 采集覆盖率时：核心 `src/` 按改动行要求，适配层豁免；阈值集中一处，本地按改动面采集 | common | [common.md](./common.md)、`vitest.config.ts` |
 
 ## 三、用法说明
 

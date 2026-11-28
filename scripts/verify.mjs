@@ -102,6 +102,18 @@ function needInstall() {
 const installNeeded = needInstall()
 const docsNeeded = needDocsBuild()
 
+// 构建触发面：只改文档、测试与变更集时跳过打包；无 git 基准或有未跟踪文件时保守构建
+const buildNeeded = (() => {
+  const baseline = resolveBaseline()
+  if (!baseline) return true
+  const changed = `${git(['diff', '--name-only', baseline]) ?? ''}\n${git(['ls-files', '--others', '--exclude-standard']) ?? ''}`.split('\n').filter(Boolean)
+  return changed.some((file) => {
+    if (/(^|\/)__tests__\//.test(file)) return false
+    if (/^(docs|\.changeset|\.tasks)\//.test(file)) return false
+    return !file.endsWith('.md')
+  })
+})()
+
 /**
  * 验收步骤
  * 顺序即执行顺序；单元测试钉 TZ=UTC，避免本地时区让时间相关断言漂移
@@ -112,7 +124,7 @@ const steps = [
   { label: '代码规范', args: ['lint'] },
   { label: '格式校验', args: ['format:check'] },
   { label: '单元测试', args: ['test'], env: { TZ: 'UTC' } },
-  { label: '构建产物', args: ['build'] },
+  { label: '构建产物', args: ['build'], skip: buildNeeded ? '' : '未触及构建输入' },
   { label: '示例类型', args: ['check:examples'] },
   // 全局 toolkit 未安装时该步打印跳过，不阻断远程 CI
   { label: '更新日志镜像（CHANGELOG → docs）', command: process.execPath, args: ['scripts/check-changelog-doc.mjs'] },
