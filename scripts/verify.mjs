@@ -293,16 +293,16 @@ function checkDocsTitles() {
 }
 
 /**
- * 文档站产物：全局 toolkit 可用时执行 docs dist check，未安装时打印跳过
+ * 文档站全量校验：全局 toolkit 可用时执行 docs check（主题 / 导航 / 产物 / 标题），未安装时打印跳过
  * @returns {number} 退出码
  */
 function checkDocsDist() {
-  const probe = spawnSync('toolkit', ['docs', 'dist', '--help'], { encoding: 'utf8', shell: isWindows })
+  const probe = spawnSync('toolkit', ['docs', 'check', '--help'], { encoding: 'utf8', shell: isWindows })
   if (probe.status !== 0) {
-    console.log('跳过文档站产物检查（未检测到 toolkit docs dist）')
+    console.log('跳过文档站产物检查（未检测到 toolkit docs check）')
     return 0
   }
-  return spawnSync('toolkit', ['docs', 'dist', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
+  return spawnSync('toolkit', ['docs', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
 }
 
 reportToolchain()

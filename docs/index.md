@@ -22,21 +22,33 @@ features:
   - icon: 🧩
     title: 微内核装配
     details: 插件只需声明 name 与 depends，内核按依赖拓扑排序装配；单个插件装配失败只发通知，不连累其余能力。
+    link: ./api/kernel
+    linkText: 查看内核 API
   - icon: 🎯
     title: 单一全局对象
     details: 枚举、工具、国际化、请求、字段、视图与工具能力统一挂在 window.moire，不再散落多个全局命名空间。
+    link: ./api/
+    linkText: 查看 API 总览
   - icon: 🏷️
     title: 具名枚举
     details: 19 个 const 枚举以语义化 code 表达，旧版本的数字模式码与数字属性全部退场，switch 由类型检查保证穷尽。
+    link: ./enums
+    linkText: 查看枚举
   - icon: 🧱
     title: schema 驱动
     details: FormSchema 与 ListSchema 描述结构，装配阶段不碰 DOM；字段渲染器可注册替换，默认实现覆盖 16 种字段类型。
+    link: ./api/schema
+    linkText: 查看 Schema
   - icon: 🛡️
     title: 界面库隔离
     details: layui / jQuery / LayX / TinyMCE / Sortable 只在适配层出现，运行期自动探测，缺失时安全降级。
+    link: ./adapters/layui
+    linkText: 查看适配层
   - icon: 📦
     title: 可校验交付
     details: 一次构建产出 IIFE、ESM、类型声明与 manifest.json 四类产物，逐文件登记字节数与 sha256。
+    link: ./distribution
+    linkText: 查看产物与分发
 ---
 
 ## 30 秒上手
