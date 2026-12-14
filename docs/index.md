@@ -53,6 +53,8 @@ features:
 
 ## 30 秒上手
 
+产物只从 `dist` 分支的版本标签交付，拉取方式见[分发与接入](./distribution)。
+
 传统页面直接引入 IIFE 产物，加载即挂载 `window.moire` 并启动：
 
 ```html

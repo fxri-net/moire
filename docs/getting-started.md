@@ -2,6 +2,8 @@
 
 ## 引入产物
 
+产物只从 `dist` 分支的版本标签交付，先按[分发与接入](./distribution)拉取到项目。
+
 构建产物只有两类运行时文件，按项目形态二选一。
 
 ### 传统页面
@@ -140,6 +142,7 @@ pnpm check:examples
 
 ## 下一步
 
+- 想按版本拉取产物：[分发与接入](./distribution)
 - 想了解框架如何分层：[架构设计](./architecture)
 - 想查函数签名与选项：[API 总览](./api/)
 - 想启用 layui 界面增强：[layui 适配](./adapters/layui)
