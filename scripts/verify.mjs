@@ -7,13 +7,16 @@ import { fileURLToPath } from 'node:url'
 /**
  * 验收步骤的唯一真源：本地与 GitHub Actions / GitLab CI 共用这一份清单
  * CI 只调用本脚本，不再另抄步骤枚举，避免两处清单漂移
+ *
+ * 参数语义：--full 全量层（忽略改动面与安装裁剪，等价 CI 口径）；--skip-docs 跳过全部文档站步骤（构建 + 校验）；
+ * --skip-links 跳过文档相对链接检查；--skip-changeset 跳过变更集一致性检查；CI 环境变量存在时恒按全量口径执行
  */
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const isWindows = process.platform === 'win32'
 
 /** 命令行开关 */
 const flags = new Set(process.argv.slice(2))
-/** 跳过文档站构建，供没有文档站构建条件的平台使用 */
+/** 跳过全部文档站步骤（构建 + 校验），供没有文档站构建条件的平台与 CI 拆分使用 */
 const skipDocs = flags.has('--skip-docs')
 /** 跳过文档链接检查 */
 const skipLinks = flags.has('--skip-links')
@@ -128,17 +131,11 @@ const steps = [
   { label: '示例类型', args: ['check:examples'] },
   // 全局 toolkit 未安装时该步打印跳过，不阻断远程 CI
   { label: '更新日志镜像（CHANGELOG → docs）', command: process.execPath, args: ['scripts/check-changelog-doc.mjs'] },
-  { label: '文档站主题一致（toolkit docs theme check）', run: checkDocsTheme },
-  { label: '文档站导航规范（分类 / 命名 / 顶栏）', run: checkDocsNav },
-  { label: '文档站标题与索引一致', run: checkDocsTitles },
   // 文档站构建同时做站内死链检查，文档改错会让验收直接变红
   { label: '文档站构建', args: ['docs:build'], skip: skipDocs ? '--skip-docs' : docsNeeded ? '' : '未触及 docs/、src/、README.md、依赖清单' },
-  // 产物断言依赖上一步的 dist，跳过构建时一并跳过
-  {
-    label: '文档站产物（404 排除站点地图与搜索索引）',
-    run: checkDocsDist,
-    skip: skipDocs ? '--skip-docs' : docsNeeded ? '' : '未触及 docs/、src/、README.md、依赖清单',
-  },
+  // 文档站校验收敛为单一入口：toolkit docs check 一次覆盖主题 / 导航 / 产物（含 404 排除）/ 标题四项
+  // 产物子项依赖上一步构建，缺产物时由 toolkit 提示跳过；源侧三项与合并前一样恒跑（仅 --skip-docs 整体跳过）
+  { label: '文档站校验（toolkit docs check：主题 / 导航 / 产物 / 标题）', run: checkDocs, skip: skipDocs ? '--skip-docs' : '' },
 ]
 
 /**
@@ -221,7 +218,7 @@ function checkDocLinks() {
   }
 }
 
-/** 变更集一致性：触及 src/ 或手写 docs 的改动须新增变更集；docs/changelog.md 为生成物，不触发 */
+/** 变更集一致性：触及 src/ 或手写 docs 的改动须新增变更集；docs/changelog.md 与其分页归档 docs/changelog/ 均为生成物，不触发 */
 function checkChangeset() {
   const baseline = resolveBaseline()
   if (!baseline) {
@@ -232,7 +229,9 @@ function checkChangeset() {
     .split('\n')
     .filter(Boolean)
     .map((file) => file.split(sep).join('/'))
-  const triggers = changed.some((file) => (file.startsWith('src/') || file.startsWith('docs/')) && file !== 'docs/changelog.md')
+  const triggers = changed.some(
+    (file) => (file.startsWith('src/') || file.startsWith('docs/')) && file !== 'docs/changelog.md' && !file.startsWith('docs/changelog/'),
+  )
   if (!triggers) return
   const baselineFiles = new Set(
     (git(['ls-tree', '--name-only', baseline, '.changeset/']) ?? '')
@@ -254,52 +253,13 @@ function checkChangeset() {
 }
 
 /**
- * 文档站主题一致性：全局 toolkit 可用时执行 docs theme check，未安装时打印跳过（远程 CI 不依赖该工具）
+ * 文档站校验（单一入口）：全局 toolkit 可用时执行 docs check（主题 / 导航 / 产物 / 标题四项全量校验），未安装时打印跳过
  * @returns {number} 退出码
  */
-function checkDocsTheme() {
-  const probe = spawnSync('toolkit', ['docs', 'theme', '--help'], { encoding: 'utf8', shell: isWindows })
-  if (probe.status !== 0) {
-    console.log('跳过文档站主题检查（未检测到 toolkit docs theme）')
-    return 0
-  }
-  return spawnSync('toolkit', ['docs', 'theme', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站导航规范：全局 toolkit 可用时执行 docs nav check，未安装时打印跳过
- * @returns {number} 退出码
- */
-function checkDocsNav() {
-  const probe = spawnSync('toolkit', ['docs', 'nav', '--help'], { encoding: 'utf8', shell: isWindows })
-  if (probe.status !== 0) {
-    console.log('跳过文档站导航检查（未检测到 toolkit docs nav）')
-    return 0
-  }
-  return spawnSync('toolkit', ['docs', 'nav', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站标题与索引：全局 toolkit 可用时执行 docs titles check，未安装时打印跳过
- * @returns {number} 退出码
- */
-function checkDocsTitles() {
-  const probe = spawnSync('toolkit', ['docs', 'titles', '--help'], { encoding: 'utf8', shell: isWindows })
-  if (probe.status !== 0) {
-    console.log('跳过文档站标题检查（未检测到 toolkit docs titles）')
-    return 0
-  }
-  return spawnSync('toolkit', ['docs', 'titles', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
-}
-
-/**
- * 文档站全量校验：全局 toolkit 可用时执行 docs check（主题 / 导航 / 产物 / 标题），未安装时打印跳过
- * @returns {number} 退出码
- */
-function checkDocsDist() {
+function checkDocs() {
   const probe = spawnSync('toolkit', ['docs', 'check', '--help'], { encoding: 'utf8', shell: isWindows })
   if (probe.status !== 0) {
-    console.log('跳过文档站产物检查（未检测到 toolkit docs check）')
+    console.log('跳过文档站校验（未检测到 toolkit docs check）')
     return 0
   }
   return spawnSync('toolkit', ['docs', 'check'], { cwd: root, stdio: 'inherit', shell: isWindows }).status ?? 1
