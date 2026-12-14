@@ -67,7 +67,7 @@ features:
 </script>
 ```
 
-现代构建工具改用 ESM 产物，挂载与启动交由接入方决定：
+现代构建工具改用 ESM 产物，挂载与启动交由接入方决定。产物须先按[分发与接入](./distribution)从 `dist` 分支的版本标签拉取到项目，示例中的模块名以实际引入路径为准：
 
 ```js
 import { moire } from '@fxri/moire'

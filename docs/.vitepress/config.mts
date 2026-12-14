@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import siteNav from '../site-nav.json'
 import { fxriMarkdownTables } from './theme/markdown-tables'
-import { widthInitHeadEntry } from './theme/width-init'
+import { DEFAULT_WIDTH, widthInitHeadEntry } from './theme/width-init'
 
 // 站点基础路径：默认按 GitHub Pages 子路径 /moire/，其他部署场景经 VITEPRESS_BASE 环境变量覆盖
 const base = process.env.VITEPRESS_BASE || '/moire/'
@@ -48,6 +48,8 @@ export default defineConfig({
     transformItems: (items) => items.filter((item) => !/(^|\/)404(\.html)?$/.test(item.url)),
   },
   themeConfig: {
+    // 整站宽度默认值：取 width-init 的 DEFAULT_WIDTH，用户本地选择优先
+    fxri: { defaultWidth: DEFAULT_WIDTH },
     // 导航栏 logo（字符串路径由 VitePress 自动拼接 base 前缀）
     logo: '/logo.svg',
     // 导航与侧栏的唯一真源：docs/site-nav.json（toolkit docs nav check 按同一份数据校验）
