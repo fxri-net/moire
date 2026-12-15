@@ -129,7 +129,7 @@ const steps = [
   { label: '代码规范', args: ['lint'] },
   { label: '格式校验', args: ['format:check'] },
   { label: '单元测试', args: ['test'], env: { TZ: 'UTC' } },
-  { label: '构建产物', args: ['build'], skip: buildNeeded || examplesTypesReady ? '' : '未触及构建输入' },
+  { label: '构建产物', args: ['build'], skip: buildNeeded || !examplesTypesReady ? '' : '未触及构建输入' },
   { label: '示例类型', args: ['check:examples'] },
   // 全局 toolkit 未安装时该步打印跳过，不阻断远程 CI
   { label: '更新日志镜像（CHANGELOG → docs）', command: process.execPath, args: ['scripts/check-changelog-doc.mjs'] },
