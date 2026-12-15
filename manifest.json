@@ -1,18 +1,18 @@
 {
   "name": "@fxri/moire",
-  "version": "1.0.14",
-  "commit": "b6bed50e908269abe14035479ee45e29145504e9",
-  "builtAt": "2026-12-15T04:28:30.529Z",
+  "version": "1.0.15",
+  "commit": "1a5350645762c3482a8a5849a0a88fa9e67aac5c",
+  "builtAt": "2026-12-15T11:27:24.002Z",
   "files": [
     {
       "path": "moire.esm.js",
       "bytes": 38820,
-      "sha256": "100a359571a23dbfa7c507f896f8bdafa0797e6efa8738029627c6d2efc9b0eb"
+      "sha256": "50bd076edcd89716662bef206ee78e2f78151a9bfd1d1afe23c56daa3b01b98f"
     },
     {
       "path": "moire.min.js",
       "bytes": 38718,
-      "sha256": "240ae8c7956f6efe29d4c34a1f3ad1440235adb43d09409adc0ea079e62fde8b"
+      "sha256": "b9a7e9be420f701f647c3730e1e66ad81d81b0e3754f0acafa4d40d2be1fd575"
     },
     {
       "path": "types/adapters/layui/index.d.ts",
