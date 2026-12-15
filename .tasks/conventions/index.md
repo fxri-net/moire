@@ -24,6 +24,7 @@
 | C-5 | 构建触发面 | 改 `verify` 时：只改文档 / 测试 / 变更集则跳过打包，无基准或未跟踪文件时保守构建 | common | [common.md](./common.md)、`scripts/verify.mjs` |
 | C-6 | 覆盖率分层 | 采集覆盖率时：核心 `src/` 按改动行要求，适配层豁免；阈值集中一处，本地按改动面采集 | common | [common.md](./common.md)、`vitest.config.ts` |
 | C-7 | 发版入口与派生 | 发版时：入口、派生同步与门禁以 AGENTS.md「本仓发版入口与派生」节为单一真源，技能与工具按此读取，不另写命令 | common | [AGENTS.md](../../AGENTS.md) |
+| C-8 | 未发版边界锚点 | 判断未发版区间时：正式标签只在 dist 分发提交上，main 不另打标签；取 `origin/dist` 最新标签版本号 `X.Y.Z`，在 main 上定位提交信息为「版本：X.Y.Z」的提交，其后即未发版 | common | [AGENTS.md](../../AGENTS.md) |
 
 ## 三、用法说明
 

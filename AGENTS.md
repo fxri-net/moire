@@ -34,3 +34,4 @@
 - 发版入口：`pnpm changelog:version`（聚合脚本，内部完成版本递增与变更集消费）。
 - 派生同步：`pnpm sync:changelog-doc` 同步更新日志镜像页，须与 `CHANGELOG.md` 同批提交。
 - 发布：`pnpm release` 把构建产物与元文件推到 `dist` 分支并写清单，不得跳过门禁直接执行。
+- 未发版边界：正式标签只打在 `dist` 分发提交上，main 不另设标签；判断未发版区间时先取 `origin/dist` 的最新标签版本号 `X.Y.Z`，再在 main 上定位提交信息为 `版本：X.Y.Z` 的提交，其后即未发版。
