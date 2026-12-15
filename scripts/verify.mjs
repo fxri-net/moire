@@ -121,13 +121,15 @@ const buildNeeded = (() => {
  * 验收步骤
  * 顺序即执行顺序；单元测试钉 TZ=UTC，避免本地时区让时间相关断言漂移
  */
+// 示例类型检查读 dist 的类型声明：产物不存在时，即便未触及构建输入也要先构建，否则干净检出必然失败
+const examplesTypesReady = existsSync(join(root, 'dist', 'types', 'entries', 'esm.d.ts'))
 const steps = [
   { label: '安装依赖', args: ['install', '--frozen-lockfile'], fatal: true, skip: installNeeded ? '' : 'lockfile 未变化' },
   { label: '类型检查', args: ['typecheck'] },
   { label: '代码规范', args: ['lint'] },
   { label: '格式校验', args: ['format:check'] },
   { label: '单元测试', args: ['test'], env: { TZ: 'UTC' } },
-  { label: '构建产物', args: ['build'], skip: buildNeeded ? '' : '未触及构建输入' },
+  { label: '构建产物', args: ['build'], skip: buildNeeded || examplesTypesReady ? '' : '未触及构建输入' },
   { label: '示例类型', args: ['check:examples'] },
   // 全局 toolkit 未安装时该步打印跳过，不阻断远程 CI
   { label: '更新日志镜像（CHANGELOG → docs）', command: process.execPath, args: ['scripts/check-changelog-doc.mjs'] },
