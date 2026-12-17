@@ -1,5 +1,6 @@
 # @fxri/toolkit 任务区不参与格式化（表格保持紧凑形态，避免列对齐填充）
-.tasks/
+.toolkit/task/
+.toolkit/charter/
 .agents/
 # 规则快照由 toolkit rule sync 生成，不参与格式化
 .trae/
