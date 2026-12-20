@@ -3,7 +3,7 @@ layout: home
 # 首页无正文 h1，显式给 title 避免浏览器标签出现「云纹框架 - 云纹框架」重复
 title: 轻量级 JS 前端辅助框架
 
-heroAside:
+heroCard:
   component: FxHeroCard
 
 hero:
